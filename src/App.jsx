@@ -78,8 +78,6 @@ function PickaxeRow({ pickaxe, onSelect }) {
         >
             <div className="card-body p-4">
                 <div className="flex items-center gap-4">
-
-                    {/* LEFT: image */}
                     <img
                         src={pickaxe.img}
                         alt={pickaxe.name}
