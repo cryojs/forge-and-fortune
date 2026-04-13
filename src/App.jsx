@@ -43,7 +43,7 @@ const PICKAXES = [
         id: 'stone-pickaxe',
         name: 'Stone Pickaxe',
         rarity: 'Uncommon',
-        hand: 'Pair',
+        hand: 'Two Red, Two Black',
         commonCount: 3,
         rareCount: 0,
         img: stonePickImg,
