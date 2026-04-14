@@ -6,8 +6,19 @@ import ironImg from './assets/ores/iron.png'
 import goldImg from './assets/ores/gold.png'
 import diamondImg from './assets/ores/diamond.png'
 
-const REVEAL_DURATION_MS = 1400
+import mineStartSfx from './assets/sounds/mine-start.wav'
+import crackSfx from './assets/sounds/crack.wav'
+import revealSfx from './assets/sounds/reveal.mp3'
+
+const REVEAL_DURATION_MS = 2000
 const PROGRESS_STEP_MS = 40
+const BETWEEN_REVEALS_MS = 1000
+
+function playSound(src, volume = 0.5) {
+    const audio = new Audio(src)
+    audio.volume = volume
+    audio.play().catch(() => {})
+}
 
 function rollCommonOre() {
     const rand = Math.random()
@@ -119,17 +130,24 @@ function getOreGlow(ore) {
 
 function PlaceholderCard({ index, isRolling, isActive, progress }) {
     return (
-        <div className="card h-64 bg-base-100 border border-dashed border-base-300 shadow-sm transition-all duration-300">
-            <div className="card-body items-center justify-center text-center">
+        <div
+            className={`card h-64 w-48 bg-base-100 border border-dashed border-base-300 shadow-sm transition-all duration-300 ${
+                isActive ? 'crack-shake' : ''
+            }`}
+        >
+            <div className="card-body items-center justify-center text-center pb-8">
                 {isActive ? (
                     <>
                         <div className="text-5xl mb-2 animate-pulse">⛏️</div>
                         <p className="text-sm font-semibold">Breaking ore #{index + 1}...</p>
                         <progress
-                            className="progress progress-primary w-full mt-3"
+                            className={`progress w-full mt-3 ${progress >= 85 ? 'progress-success' : 'progress-primary'}`}
                             value={progress}
                             max="100"
                         />
+                        <p className="text-xs uppercase tracking-wider opacity-70 mt-2">
+                            Cracking...
+                        </p>
                     </>
                 ) : isRolling ? (
                     <>
@@ -160,13 +178,13 @@ function PlaceholderCard({ index, isRolling, isActive, progress }) {
 function RevealedOreCard({ ore }) {
     return (
         <div
-            className={`card h-64 shadow-lg border transition-all duration-500 ${getOreStyles(ore)}`}
+            className={`card h-64 w-48 shadow-lg border transition-all duration-500 ore-reveal ${getOreStyles(ore)}`}
         >
-            <div className="card-body items-center justify-center text-center">
+            <div className="card-body items-center justify-center text-center pb-8">
                 <img
                     src={ore.img}
                     alt={ore.type}
-                    className={`w-20 h-20 object-contain pixelated ${getOreGlow(ore)}`}
+                    className={`w-20 h-20 object-contain pixelated ore-reveal ${getOreGlow(ore)}`}
                     draggable="false"
                 />
 
@@ -230,8 +248,13 @@ export default function Rolls({ pickaxe, commonCount, rareCount, onBack }) {
         for (let step = 1; step <= steps; step++) {
             await sleep(PROGRESS_STEP_MS)
             setCurrentProgress((step / steps) * 100)
+
+            if (step % 15 === 0) {
+                playSound(crackSfx, 0.2)
+            }
         }
 
+        playSound(revealSfx, 0.45)
         setRevealedCount((prev) => prev + 1)
         setActiveIndex(-1)
         setCurrentProgress(0)
@@ -242,15 +265,19 @@ export default function Rolls({ pickaxe, commonCount, rareCount, onBack }) {
 
         const newResults = generateRolls(commonCount, rareCount)
 
+        playSound(mineStartSfx, 0.4)
+
         setResults(newResults)
         setRevealedCount(0)
         setActiveIndex(-1)
         setCurrentProgress(0)
         setIsRolling(true)
 
+        await sleep(250)
+
         for (let i = 0; i < newResults.length; i++) {
             await animateSingleReveal(i)
-            await sleep(200)
+            await sleep(BETWEEN_REVEALS_MS)
         }
 
         setIsRolling(false)
@@ -315,7 +342,7 @@ export default function Rolls({ pickaxe, commonCount, rareCount, onBack }) {
                 </button>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+            <div className="flex justify-center gap-4 mx-auto w-fit overflow-visible">
                 {results.map((ore, index) => (
                     <OreCard
                         key={`${ore.type}-${index}-${results.length}`}
