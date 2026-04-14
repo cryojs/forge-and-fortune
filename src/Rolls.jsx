@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 
+import rockImg from './assets/ui/rock.png'
+import pickaxeImg from './assets/ui/pickaxe.png'
+
 import dirtImg from './assets/ores/dirt.png'
 import stoneImg from './assets/ores/stone.png'
 import ironImg from './assets/ores/iron.png'
@@ -138,7 +141,12 @@ function PlaceholderCard({ index, isRolling, isActive, progress }) {
             <div className="card-body items-center justify-center text-center pb-8">
                 {isActive ? (
                     <>
-                        <div className="text-5xl mb-2 animate-pulse">⛏️</div>
+                        <img
+                            src={pickaxeImg}
+                            alt="mining"
+                            className="w-12 h-12 object-contain pixelated mb-2 animate-pulse"
+                            draggable="false"
+                        />
                         <p className="text-sm font-semibold">Breaking ore #{index + 1}...</p>
                         <progress
                             className={`progress w-full mt-3 ${progress >= 85 ? 'progress-success' : 'progress-primary'}`}
@@ -151,7 +159,12 @@ function PlaceholderCard({ index, isRolling, isActive, progress }) {
                     </>
                 ) : isRolling ? (
                     <>
-                        <div className="text-5xl mb-2 opacity-40">🪨</div>
+                        <img
+                            src={rockImg}
+                            alt="rock"
+                            className="w-12 h-12 object-contain pixelated opacity-40 mb-2"
+                            draggable="false"
+                        />
                         <p className="text-sm opacity-60">Waiting for ore #{index + 1}...</p>
                         <progress
                             className="progress w-full mt-3 opacity-40"
@@ -161,7 +174,12 @@ function PlaceholderCard({ index, isRolling, isActive, progress }) {
                     </>
                 ) : (
                     <>
-                        <div className="text-5xl mb-2 opacity-40">🪨</div>
+                        <img
+                            src={rockImg}
+                            alt="rock"
+                            className="w-12 h-12 object-contain pixelated opacity-40 mb-2"
+                            draggable="false"
+                        />
                         <p className="text-sm opacity-60">Ore slot #{index + 1}</p>
                         <progress
                             className="progress w-full mt-3 opacity-40"
